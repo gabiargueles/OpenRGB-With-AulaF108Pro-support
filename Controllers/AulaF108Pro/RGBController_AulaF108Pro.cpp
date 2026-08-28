@@ -77,12 +77,23 @@ void RGBController_AulaF108Pro::SetupZones()
         {0,5}, {1,5}, {2,5}, {5,5}, {8,5}, {9,5}, {10,5}, {11,5}, {13,5}, {14,5}, {15,5}, {19,5}, {20,5}, {22,5}
     };
 
+    /*---------------------------------------------------------*\
+    | Derive the LED count from the tables above so it cannot    |
+    | drift away from them.  A hardcoded 98 used to drop the     |
+    | last six entries - the arrow cluster and three keypad      |
+    | keys - leaving them stuck on the firmware colour.          |
+    \*---------------------------------------------------------*/
+    const unsigned int led_count = sizeof(led_indexes) / sizeof(led_indexes[0]);
+
+    static_assert(sizeof(led_names)     / sizeof(led_names[0])     == sizeof(led_indexes) / sizeof(led_indexes[0]), "led_names must have one entry per LED index");
+    static_assert(sizeof(led_positions) / sizeof(led_positions[0]) == sizeof(led_indexes) / sizeof(led_indexes[0]), "led_positions must have one entry per LED index");
+
     zone keyboard_zone;
     keyboard_zone.name          = "Keyboard";
     keyboard_zone.type          = ZONE_TYPE_MATRIX;
-    keyboard_zone.leds_min      = 98;
-    keyboard_zone.leds_max      = 98;
-    keyboard_zone.leds_count    = 98;
+    keyboard_zone.leds_min      = led_count;
+    keyboard_zone.leds_max      = led_count;
+    keyboard_zone.leds_count    = led_count;
 
     keyboard_zone.matrix_map    = new matrix_map_type;
     keyboard_zone.matrix_map->height = 6;
@@ -96,7 +107,7 @@ void RGBController_AulaF108Pro::SetupZones()
     }
 
     // Create LEDs and populate matrix
-    for(unsigned int led_idx = 0; led_idx < 98; led_idx++)
+    for(unsigned int led_idx = 0; led_idx < led_count; led_idx++)
     {
         led new_led;
         new_led.name  = led_names[led_idx];
